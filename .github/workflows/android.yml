@@ -21,9 +21,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
+          
           - name: Install Android SDK
-        run: |
+         run: |
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
