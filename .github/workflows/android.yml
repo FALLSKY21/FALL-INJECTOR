@@ -1,49 +1,49 @@
-
 name: Build FALL INJECTOR APK
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'FALL_INJECTOR_Android_Studio_Project.zip'
-      - '.github/workflows/android.yml'
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Lihat isi repo
+        run: ls -R
+
+      - name: Extract ZIP
+        run: |
+          unzip -o "*.zip" -d extracted
+          ls -R extracted
+
+      - name: Setup Java 17
         uses: actions/setup-java@v4
-       with:
+        with:
           distribution: 'temurin'
           java-version: '17'
-          
-          - name: Install Android SDK
-         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Extract project
+      - name: Build APK Debug
         run: |
-          mkdir project
-          unzip -q FALL_INJECTOR_Android_Studio_Project.zip -d project
-
-      - name: Build APK
-        working-directory: project
-        run: gradle assembleDebug
+          cd extracted
+          # Cari folder yang ada gradlew-nya
+          PROJECT_DIR=$(find . -name "gradlew" -exec dirname {} \; | head -n 1)
+          echo "Project di: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          find . -name "*.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FALL-INJECTOR-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
           
